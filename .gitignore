@@ -1,0 +1,18 @@
+# secrets and local config
+.env
+
+# python environment
+.venv/
+__pycache__/
+
+# generated or heavy data (commit the scripts, not the data)
+neo4j/import/*.csv
+data/
+*.dump
+
+# editors, OS, logs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
