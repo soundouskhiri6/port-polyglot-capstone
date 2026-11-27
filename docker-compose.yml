@@ -40,6 +40,8 @@ services:
       # Any .sql / .sh dropped in this folder runs ONCE on first startup.
       # Chapter seed schemas will live here.
       - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./neo4j/import:/exports
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U student -d advdb"]
       interval: 10s
@@ -79,6 +81,7 @@ services:
       - "7687:7687"
     volumes:
       - neo4jdata:/data
+      - ./neo4j/import:/var/lib/neo4j/import
     restart: unless-stopped
 
   # ----------------------------------------------------------------------------
@@ -100,7 +103,7 @@ services:
       - cassandradata:/var/lib/cassandra
     restart: unless-stopped
 
-volumes:
+volumes:
   pgdata: {}
   mongodata: {}
   neo4jdata: {}

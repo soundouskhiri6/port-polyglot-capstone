@@ -92,6 +92,36 @@ port-polyglot-capstone/
     └── rebuild.ps1             # same for Windows PowerShell
 ```
 
+## Run the PostgreSQL-to-Neo4j demo
+
+The sample port names refer to real locations, but their capacities and coordinates are illustrative. Vessels, owners, containers, and missions are fictional demonstration records. The mission tables provide the route history used to build the Neo4j graph.
+
+Start PostgreSQL and Neo4j:
+
+```powershell
+docker compose --profile sql --profile graph up -d
+```
+
+On a new database, the SQL files in `postgres/initdb` run automatically. For an existing database, apply the migration, then create the roles and sample records:
+
+```powershell
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U student -d advdb -f /docker-entrypoint-initdb.d/02_mission_schema.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U student -d advdb -f /workspace/scripts/02_roles.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U student -d advdb -f /workspace/scripts/generate_data.sql
+```
+
+Export the PostgreSQL records to the shared `neo4j/import` folder, then create graph constraints and import the CSV files:
+
+```powershell
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U student -d advdb -f /workspace/scripts/export_neo4j.sql
+docker compose exec -T neo4j cypher-shell -u neo4j -p studentpw -f /var/lib/neo4j/import/01_constraints.cypher
+docker compose exec -T neo4j cypher-shell -u neo4j -p studentpw -f /var/lib/neo4j/import/import_to_neo4j.cypher
+```
+
+Open [Neo4j Browser](http://localhost:7474) and run `MATCH (c:Conteneur)-[:A_VISITE]->(p:Port) RETURN c.code_iso, p.nom`. The scripts use `MERGE`/conflict handling so the role and sample-data commands can be rerun safely.
+
+The roles are non-login permission groups. For a local permissions demo, connect as `student` and use `SET ROLE admin_port`, `SET ROLE agent_douane`, or `SET ROLE logisticien`. Do not use the example passwords outside this local exercise.
+
 
 ### 3.4 Daily Git workflow (everyone)
 ```bash
