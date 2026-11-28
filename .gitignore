@@ -16,3 +16,4 @@ data/
 .DS_Store
 Thumbs.db
 *.log
+postgres_neo4j/csv/
