@@ -1,0 +1,65 @@
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=20.95..21.14 rows=76 width=29) (actual time=6.492..6.554 rows=76.00 loops=1)
+   Sort Key: date_depart DESC
+   Sort Method: quicksort  Memory: 29kB
+   Buffers: shared hit=14 read=2
+   ->  Bitmap Heap Scan on mission  (cost=5.24..18.57 rows=76 width=29) (actual time=0.887..2.764 rows=76.00 loops=1)
+         Recheck Cond: ((id_port_depart = 1) AND (statut = 'terminee'::text) AND (date_depart >= '2025-01-01 00:00:00+00'::timestamp with time zone))
+         Heap Blocks: exact=11
+         Buffers: shared hit=11 read=2
+         ->  Bitmap Index Scan on idx_mission_depart_statut_date  (cost=0.00..5.23 rows=76 width=0) (actual time=0.682..0.733 rows=76.00 loops=1)
+               Index Cond: ((id_port_depart = 1) AND (statut = 'terminee'::text) AND (date_depart >= '2025-01-01 00:00:00+00'::timestamp with time zone))
+               Index Searches: 1
+               Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=150 read=1
+ Planning Time: 168.053 ms
+ Execution Time: 8.765 ms
+(16 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=4.76..88.26 rows=8 width=43) (actual time=1.024..1.029 rows=1.00 loops=1)
+   Buffers: shared hit=6 read=2
+   ->  Nested Loop  (cost=4.62..86.97 rows=8 width=43) (actual time=0.944..0.948 rows=1.00 loops=1)
+         Buffers: shared hit=4 read=2
+         ->  Bitmap Heap Scan on conteneur_mission cm  (cost=4.34..28.61 rows=8 width=23) (actual time=0.754..0.757 rows=1.00 loops=1)
+               Recheck Cond: (id_mission = 10)
+               Heap Blocks: exact=1
+               Buffers: shared hit=1 read=2
+               ->  Bitmap Index Scan on idx_conteneur_mission_id_mission  (cost=0.00..4.34 rows=8 width=0) (actual time=0.481..0.482 rows=1.00 loops=1)
+                     Index Cond: (id_mission = 10)
+                     Index Searches: 1
+                     Buffers: shared read=2
+         ->  Index Scan using conteneur_pkey on conteneur c  (cost=0.28..7.29 rows=1 width=28) (actual time=0.177..0.177 rows=1.00 loops=1)
+               Index Cond: (id_conteneur = cm.id_conteneur)
+               Index Searches: 1
+               Buffers: shared hit=3
+   ->  Index Only Scan using proprietaire_pkey on proprietaire p  (cost=0.14..0.16 rows=1 width=4) (actual time=0.075..0.075 rows=1.00 loops=1)
+         Index Cond: (id_proprietaire = c.id_proprietaire)
+         Heap Fetches: 1
+         Index Searches: 1
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=289 read=3
+ Planning Time: 17.181 ms
+ Execution Time: 1.647 ms
+(25 rows)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on conteneur  (cost=19.38..60.40 rows=401 width=34) (actual time=7.504..13.795 rows=401.00 loops=1)
+   Recheck Cond: ((poids_actuel_kg >= '500'::numeric) AND (statut = 'au_port'::text) AND is_frigorifique)
+   Heap Blocks: exact=35
+   Buffers: shared hit=35 read=3
+   ->  Bitmap Index Scan on idx_conteneur_frigo_au_port_poids  (cost=0.00..19.28 rows=401 width=0) (actual time=6.738..6.739 rows=401.00 loops=1)
+         Index Cond: (poids_actuel_kg >= '500'::numeric)
+         Index Searches: 1
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=23
+ Planning Time: 3.192 ms
+ Execution Time: 13.866 ms
+(12 rows)
+
