@@ -44,3 +44,6 @@ MERGE (c)-[:A_VISITE {id_mission: toInteger(row.id_mission),
 // Controle : comparer avec les nombres de lignes PostgreSQL
 MATCH (n) RETURN labels(n)[0] AS noeud, count(*) AS total ORDER BY noeud;
 MATCH ()-[r]->() RETURN type(r) AS relation, count(*) AS total ORDER BY relation;
+
+// Ports sous surveillance douaniere (marquage FICTIF, pour la demonstration)
+MATCH (p:Port) SET p.sous_surveillance = p.id_port IN [11, 12];

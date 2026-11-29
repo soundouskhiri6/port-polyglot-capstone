@@ -66,3 +66,13 @@ SET LOCAL ROLE admin_port;
 INSERT INTO petrolier (nom,immatriculation,capacite_tonnes,annee_construction,pavillon,double_coque)
 VALUES ('Test','TEST-1',100,2000,'DZ',true) RETURNING id_vehicule;
 ROLLBACK;
+
+\echo '== agent_douane ne peut pas reserver un quai (ERROR attendue : EXECUTE retire) =='
+BEGIN;
+SET LOCAL ROLE agent_douane;
+CALL reserver_quai(1,1,'2027-04-01','2027-04-02');
+ROLLBACK;
+
+\echo '== Statuts des missions et des conteneurs =='
+SELECT statut, count(*) FROM mission GROUP BY 1 ORDER BY 1;
+SELECT statut, count(*) FROM conteneur GROUP BY 1 ORDER BY 1;

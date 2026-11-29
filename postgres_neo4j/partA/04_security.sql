@@ -34,3 +34,17 @@ CREATE POLICY p_interne ON conteneur
 CREATE POLICY p_armateur ON conteneur FOR SELECT TO armateur
   USING (id_proprietaire IN
          (SELECT id_proprietaire FROM proprietaire WHERE role_bd = current_user));
+
+-- Moindre privilege : on retire les droits par defaut donnes a PUBLIC
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION quai_disponible(int, timestamptz, timestamptz),
+                           total_frais_mission(int) FROM PUBLIC;
+REVOKE EXECUTE ON PROCEDURE reserver_quai(int, int, timestamptz, timestamptz) FROM PUBLIC;
+-- Seuls ceux qui en ont besoin executent les fonctions ; agent_douane ne reserve pas
+GRANT EXECUTE ON FUNCTION quai_disponible(int, timestamptz, timestamptz),
+                          total_frais_mission(int) TO admin_port, agent_douane, logisticien;
+GRANT EXECUTE ON PROCEDURE reserver_quai(int, int, timestamptz, timestamptz) TO admin_port, logisticien;
+-- Explicite : le logisticien ne supprime jamais (audit), le douanier ne modifie rien
+REVOKE DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM logisticien;
+REVOKE UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM agent_douane;
